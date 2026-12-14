@@ -1,11 +1,11 @@
 # Day 27 · ngưỡng của nhóm N73 (Nhánh B). Mỗi dòng một lý do lấy từ track_health_01..04.csv.
-calib_deg: 0.5          # tiêu chí lô, không đổi (frame sạch <= 0.379 deg; seq01 cam03 lỗi 1.025-1.161 deg)
-calib_min_frames: 3     # lý do: nhiễu đơn lẻ tối đa 1 frame, lỗi thật (calib_step, moving_only) kéo dài 10-12 frame liên tiếp
-moving_px: 6.0          # lý do: frame bình thường moving-static <= 4.48 px; seq03 cam05 [0..9] đạt 6.28-13.79 px
+calib_deg: 0.5          # lý do: tiêu chí lô cố định 0.5°, seq02 tối đa 0.237°, seq01 cam03 từ frame 8 đạt 1.025–1.161°
+calib_min_frames: 3     # lý do: 3 frame tương đương 0.3 s ở 10 Hz, ngắn hơn hai đoạn vượt ngưỡng 10 và 12 frame
+moving_px: 6.0          # lý do: seq02 có moving-static tối đa 4.48 px; seq03 cam05 [0..9] đạt 6.28-13.79 px
 moving_speed_ms: 2.0    # lý do: xe đỗ 0.00-0.75 m/s (25 track), xe chạy 6.77-13.36 m/s (16 track); 2.0 nằm giữa khoảng trống
 size_cv: 0.05           # lý do: 38/41 track ~ 0.0, 2 track tráo ID 0.021, track lỗi seq01 tid=3 là 0.1111
 yaw_jump_deg: 90        # lý do: 40/41 track có max_yaw_jump_deg = 0.0 deg; seq03 tid=2 lật 180.0 deg
-v_max_car_ms: 30        # lý do: tốc độ giữa 2 frame bình thường <= 14.07 m/s (765 bước); tráo ID seq03 tid=4,6 là 84.4 m/s
+v_max_car_ms: 30        # lý do: tốc độ giữa 2 frame bình thường <= 14.07 m/s (765 bước); tráo ID seq03 tid=4,6 là 84.44–84.46 m/s
 no_support_frames: 3    # lý do: 800 box bình thường có >= 336 điểm LiDAR; seq04 tid=90 có 0 điểm suốt 8 frame liên tiếp
 min_points: 10
 match_gate_px: 120

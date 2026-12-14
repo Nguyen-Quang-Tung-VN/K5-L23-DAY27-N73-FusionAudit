@@ -76,6 +76,17 @@ Bảng nhánh B gộp tất cả quan sát ghép được trong 20 frame của t
 
 ## 5. Sequence không có cờ và quỹ mở ảnh
 
-**Sequence 02 có 0 cờ.** Giữ nguyên [ngưỡng của nhóm](thresholds.yaml). Góc quy đổi lớn nhất là 0.237° so với ngưỡng 0.50°, chênh lệch xe chạy và xe đỗ lớn nhất theo frame là 4.48 px so với 6 px. Vận tốc bước lớn nhất là 13.63 m/s, mỗi hộp có ít nhất 336 điểm. Nhật ký hiện chưa có lượt kiểm ngẫu nhiên của P2, nên kết quả này chỉ xác nhận bộ luật không phát cờ.
+**Sequence 02 có 0 cờ.** Giữ nguyên [ngưỡng của nhóm](thresholds.yaml). Góc quy đổi lớn nhất là 0.237° so với ngưỡng 0.50°, chênh lệch xe chạy và xe đỗ lớn nhất theo frame là 4.48 px so với 6 px. Vận tốc bước lớn nhất là 13.63 m/s, mỗi hộp có ít nhất 336 điểm.
 
-**Quỹ đã ghi nhận là 12/30 dòng**, gồm 3 dòng cho sequence 01, 0 cho 02, 7 cho 03 và 2 cho 04. Nhiều nhất là 3 dòng cho ID 2 của sequence 03. Hai dòng P1 ở frame 10 cùng `cam03` của sequence 01 ghi hai xe trên cùng ảnh. Để tránh vượt quỹ, nhóm tính cả hai dòng như `labkit` và còn 18 lượt theo cách tính này.
+**Hai lượt kiểm ngẫu nhiên.** Từ 20 frame và 3 camera, nhóm dùng `random.Random(27)` để lấy hai frame rồi lấy hai camera không lặp từ danh sách đã sắp xếp. Task CVAT 39, job 40 có đủ 200 cuboid và 60 bộ ma trận khớp dữ liệu. Nhóm đo biên ảnh, đọc nhãn và đếm điểm qua API CVAT.
+
+| Mẫu | Xe | Lệch tâm | Điểm LiDAR | Kết quả kiểm ảnh |
+| --- | --- | ---: | ---: | --- |
+| cam03, frame 15 | ID 2, đỗ | 2.27 px | 376 | Biên trái trên ảnh cách biên chiếu khoảng 3.3 px. |
+| cam01, frame 8 | ID 10, chạy | 1.50 px | 370 | Biên phải trên ảnh ở x ≈ 908.5 px, biên chiếu ở x ≈ 910.1 px. |
+
+Cả hai mẫu đều phù hợp với kết quả không có cờ. Riêng cam05 được kiểm bằng số liệu toàn chuỗi. Hai mẫu không bảo đảm mọi nhãn đều đúng.
+
+**Ví dụ cờ sai khi thử ngưỡng.** Trên bản cấu hình tạm trong bộ nhớ, hạ ngưỡng tốc độ từ 30 xuống 8 m/s làm sequence 02 phát 72 cờ tốc độ. Với mẫu ID 10, từ frame 7 đến 8 tốc độ là 8.62 m/s, gần trung vị 8.64 m/s của xe này. Xe giữ nguyên chiều dài 4.48 m và hộp vẫn khớp. Nhóm bác cờ thử này và giữ 30 m/s. Phép thử dùng lại ảnh đã mở. Bảng precision chỉ tính cấu hình chính thức.
+
+**Tại mốc khóa ngưỡng**, nhật ký có 14/30 dòng gồm 3 ở sequence 01, 2 ở 02, 7 ở 03 và 2 ở 04. Nhiều nhất là 3 dòng cho ID 2 của sequence 03. Hai dòng P1 cùng frame 10 trên cam03 của sequence 01 ghi hai xe trên cùng ảnh. Nhóm tính cả hai dòng như `labkit` và còn 16 lượt theo cách đếm này.
