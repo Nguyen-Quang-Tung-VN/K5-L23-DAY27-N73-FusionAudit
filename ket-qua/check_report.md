@@ -1,37 +1,81 @@
-# Bảng đúng/sai của bộ kiểm tra · Day 27 (Nhóm N73 · Nhánh B)
+# Kiểm định Camera–LiDAR · N73 · Nhánh B
 
-| Luật | Sequence | Cờ báo | Đã xem | Đúng | Sai | Precision (đúng/đã xem) | Ghi chú |
+**Nhóm xác nhận 8/8 cờ trên các sequence 01–04.** P1 ghi nhận 4 cờ trên CVAT. P3 kiểm tra 4 cờ còn lại qua API CVAT local, sau đó đối chiếu lại bằng mắt. Hai cờ tốc độ của ID 4 và 6 cùng xuất phát từ một lần tráo ID. Precision tính theo số dòng cờ. Do không có nhãn chuẩn, nhóm chưa thể xác định số lỗi bị bỏ sót.
+
+## 1. Kết quả theo luật
+
+| Luật | Sequence | Cờ báo | Đã xem | Đúng | Sai | Precision (đúng/đã xem) | Bằng chứng |
 | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
-| calib_step | sequence_01 | 1 | 1 | 1 | 0 | 1/1 | `cam03`, frame 8–19 (`1.10 deg`). Ghi nhận hỗn hợp trên `cam03` frame 10: `ID8` (xe chạy) lệch sang trái, `ID1` (xe đỗ) lệch nhẹ sang trái gần như khớp, các box khác lệch khác hướng |
-| moving_only | sequence_03 | 1 | 0 | 0 | 0 | chua_xem | `cam05`, frame 0–9 (`moving-static 9.7 px`) |
-| size_plausible | sequence_04 | 1 | 1 | 1 | 0 | 1/1 | `track_id=5`, frame 0–19 (`l=9.50 w=1.77 h=1.50`), cuboid rộng đầu và đuôi, L quá dài |
-| size_drift | sequence_01 | 1 | 1 | 1 | 0 | 1/1 | `track_id=3`, frame 10–19 (`25% vs first frames`), cuboid bị rộng về phía đầu và đuôi |
-| yaw_flip | sequence_03 | 1 | 0 | 0 | 0 | chua_xem | `track_id=2`, frame 6–9 (`180 deg`) |
-| implied_speed | sequence_03 | 2 | 0 | 0 | 0 | chua_xem | `track_id=4, 6`, frame 11–12 (`84 m/s`, tráo ID) |
-| no_support | sequence_04 | 1 | 1 | 1 | 0 | 1/1 | `track_id=90` trong `labels.json` (hiển thị track #11 trên CVAT), frame 4–11 (`< 10 pts`, thực tế `0 pts`), hộp trống trơn (box ma / ghost) |
-| floating | sequence_01..04 | 0 | 0 | 0 | 0 | 0/0 | Luật Nhánh B (`z_bottom` thực tế `-1.900..-1.705 m`, không vượt `0.3 m`) |
-| point_drop | sequence_01..04 | 0 | 0 | 0 | 0 | 0/0 | Luật Nhánh B (không có track tụt điểm đột ngột < 50% trung vị) |
+| `calib_step` | 01 | 1 | 1 | 1 | 0 | 1/1 | `cam03`, frame 8–19. Độ lệch quy đổi 1.10°, ngưỡng 0.50°. |
+| `moving_only` | 03 | 1 | 1 | 1 | 0 | 1/1 | `cam05`, frame 0–9. Chênh lệch trung vị theo frame 9.7 px, vượt 6 px ở cả 10 frame. |
+| `size_plausible` | 04 | 1 | 1 | 1 | 0 | 1/1 | ID 5, frame 0–19. Xe dài 9.50 m, vượt giới hạn 6.00 m. P1 ghi nhận hộp dư ở hai đầu. |
+| `size_drift` | 01 | 1 | 1 | 1 | 0 | 1/1 | ID 3, frame 10–19. Chiều dài tăng 25% so với mốc 3 frame đầu. |
+| `yaw_flip` | 03 | 1 | 1 | 1 | 0 | 1/1 | ID 2, frame 6–9. Hướng nhãn đảo 180° rồi trở về ở frame 10. |
+| `implied_speed` | 03 | 2 | 2 | 2 | 0 | 2/2 | Frame 11→12. ID 4 đạt 84.46 m/s, ID 6 đạt 84.44 m/s. Kích thước hai xe khớp khi ghép chéo ID. |
+| `no_support` | 04 | 1 | 1 | 1 | 0 | 1/1 | ID 90 trong dữ liệu, hiển thị #11 trên CVAT của P1. Hộp không có điểm hỗ trợ suốt 8 frame 4–11. |
+| `floating` | 01–04 | 0 | 0 | 0 | 0 | 0/0 | Đáy hộp từ −1.900 đến −1.705 m, cách mặt đất giả định −1.80 m dưới 0.30 m. |
+| `point_drop` | 01–04 | 0 | 0 | 0 | 0 | 0/0 | Trong các track đủ điểm, tỉ lệ thấp nhất bằng 66.35% trung vị của track, cao hơn ngưỡng 50%. |
+| **Tổng** | **01–04** | **8** | **8** | **8** | **0** | **8/8** | Mỗi luật có dưới 3 cờ nên đã kiểm hết các cờ phát sinh. |
 
-## Sequence sạch và đánh giá ngưỡng
-- **`sequence_02`** có `0` cờ báo. Không cần nới hay siết thêm ngưỡng vì toàn bộ chỉ số đều nằm sâu trong vùng an toàn (`calib_deg <= 0.379°`, chênh lệch xe chạy–xe đỗ `0.43–1.46 px`, `size_cv = 0.0`, `max_yaw_jump_deg = 0.0°`, tốc độ bước `<= 14.07 m/s`, số điểm LiDAR `>= 336`).
+`0/0` nghĩa là luật không phát cờ nên chưa tính được precision. Nguồn đối chiếu gồm [cờ 01](flags_01.csv), [cờ 02](flags_02.csv), [cờ 03](flags_03.csv), [cờ 04](flags_04.csv) và [nhật ký](audit_log.csv).
 
-## Bảng độ lệch trung vị xe đỗ / xe chạy theo từng camera (Nhánh B)
+## 2. Phân biệt lệch hiệu chuẩn và lệch đồng bộ
 
-| Sequence | Camera | Trung vị xe đỗ (px) | Trung vị xe chạy (px) | Chênh lệch `moving - static` (px) | Nhận định sơ bộ |
-| --- | --- | ---: | ---: | ---: | --- |
-| sequence_01 | cam01 | 2.41 | 2.01 | -0.40 | Khớp |
-| sequence_01 | cam03 | 15.84 | 13.28 | -2.57 | Lệch cả 2 nhóm (`calib_step` từ frame 8: `1.10 deg`) |
-| sequence_01 | cam05 | 2.44 | 2.15 | -0.29 | Khớp |
-| sequence_02 | cam01 | 1.70 | 2.31 | +0.61 | Khớp (sạch) |
-| sequence_02 | cam03 | 1.60 | 3.06 | +1.46 | Khớp (sạch) |
-| sequence_02 | cam05 | 2.07 | 2.50 | +0.43 | Khớp (sạch) |
-| sequence_03 | cam01 | 2.19 | 1.71 | -0.48 | Khớp |
-| sequence_03 | cam03 | 2.05 | 2.23 | +0.17 | Khớp |
-| sequence_03 | cam05 | 2.08 | 9.59 | +7.51 | Xe đỗ khớp, xe chạy lệch (`moving_only` frame 0–9: `9.7 px`) |
-| sequence_04 | cam01 | 2.58 | 2.09 | -0.50 | Khớp |
-| sequence_04 | cam03 | 1.79 | 2.92 | +1.12 | Khớp |
-| sequence_04 | cam05 | 3.08 | 2.31 | -0.78 | Khớp |
+Độ lệch là khoảng cách giữa tâm hình chiếu cuboid và tâm detection 2D mô phỏng gần nhất trong phạm vi 120 px. Nhóm tách xe chạy theo tốc độ trung vị trên 2 m/s. Trong 41 track có 25 track ở mức 0–0.75 m/s và 16 track ở mức 6.77–13.36 m/s.
 
-## Phân biệt đồng bộ và calibration
-- **Calibration (`sequence_01`, `cam03`, frame 8–19):** Xe đỗ lệch trung vị `15.84 px`, xe chạy lệch trung vị `13.28 px` (cả hai nhóm đều lệch ~`1.10°`). Trên CVAT tại frame 10 (`cam03`), P1 ghi nhận `track_id=8` (xe chạy) lệch sang trái, `track_id=1` (xe đỗ) lệch nhẹ sang trái gần như khớp, các box khác lệch khác hướng.
-- **Đồng bộ thời gian (`sequence_03`, `cam05`, frame 0–9):** Xe đỗ khớp (`2.08 px`), xe chạy lệch hẳn (`9.59 px`, riêng frame 0–9 chênh `9.7 px`). *(Chờ P3 điền `track_id` cụ thể sau khi xem trên CVAT.)*
+| Sequence và camera | Frame | Xe đỗ (px) | Xe chạy (px) | Kết quả theo từng đoạn |
+| --- | --- | ---: | ---: | --- |
+| 01 · cam03 | 0–7 | 1.37 | 2.89 | Hình chiếu của cả hai nhóm đều lệch dưới 3 px theo trung vị. |
+| 01 · cam03 | 8–19 | 18.71 | 20.53 | Cả hai tăng từ frame 8, phù hợp lỗi hiệu chuẩn (`SNS`). |
+| 03 · cam05 | 0–9 | 1.93 | 12.48 | Xe chạy lệch rõ trong khi xe đỗ vẫn khớp, phù hợp lỗi đồng bộ (`SNS` hoặc `PRC`). |
+| 03 · cam05 | 10–19 | 2.13 | 4.98 | Chênh lệch từng frame dưới ngưỡng. Cần kiểm thêm từng xe trước khi bàn giao. |
+
+**Sequence 01.** Giữa frame 7 và 8, trên `cam03` độ lệch của xe đỗ ID 2 tăng từ 0.79 lên 15.79 px, của xe chạy ID 8 tăng từ 3.84 lên 18.30 px. Ma trận quay trong `calib_log.json` thay đổi khoảng 0.90° tại cùng mốc. Giá trị 1.10° trong tệp cờ là góc quy đổi từ độ lệch hình chiếu. Hai phép đo cùng chỉ ra lỗi ở camera.
+
+P1 ghi nhận các xe lệch khác hướng tại frame 10. Bộ chiếu không tìm được hình chiếu hợp lệ cho ID nguồn 1 trên `cam03` ở frame này. Nhóm giữ nguyên ghi chú của P1 và dựa vào những track ghép được ở hai phía mốc 8 để đánh giá cờ cấp camera.
+
+**Sequence 03.** Trên `cam05` ở frame 0, xe đỗ ID 3 lệch 1.56 px và xe chạy ID 7 lệch 18.36 px. Ở frame 9, ID 3 lệch 0.19 px còn ID 8 lệch 38.35 px. Để kiểm tra trực tiếp trên ảnh CVAT, P3 đo vị trí biên trái qua các hàng 535–589. Mép xe 8 ở x ≈ 15.5 px, trong khi mép hình chiếu ở x ≈ 77.9 px. Với xe đỗ ID 3, hai mép lần lượt ở x ≈ 668.5 và 669.5 px. Đây là phép đo mép xe, khác với khoảng cách hai tâm trong bảng.
+
+Luật `moving_only` lấy trung vị của 10 chênh lệch tính riêng theo frame. Các giá trị này nằm trong khoảng 6.28–13.79 px, trung vị 9.67 px và được ghi làm tròn thành 9.7 px. Sau frame 9, riêng ID 8 vẫn lệch 47.89 px ở frame 10 và 118.51 px ở frame 15. **Mốc cuối của cờ chưa chứng minh camera đã đồng bộ trở lại.**
+
+## 3. Kiểm tra nhãn trên sequence 03
+
+P3 kiểm tra qua API CVAT local v2.85.0, task `D27-N73-seq03` (37), job 38. Toàn bộ 200 cuboid và 60 bộ ma trận camera đọc lại khớp với gói thực hành. Chương trình cục bộ đo trên 7 ảnh đã chọn và 7 đám mây điểm tương ứng. P3 dùng thuộc tính `track_id` để đối chiếu và xác nhận lại bằng mắt kết quả của cả 7 lượt kiểm tra.
+
+**Hướng của ID 2 trên cam03.** Ở frame 5, 6 và 10, yaw lần lượt là −180°, 0° và −180°. Ba hộp có 385, 383 và 359 điểm LiDAR sau khi lọc mặt đường. Trong các frame 5–10, hai vị trí tâm xa nhất chỉ cách nhau 0.111 m. Xoay hộp 180° giữ nguyên đường bao chiếu nên phải đối chiếu hướng 3D theo thời gian. Kết luận là lỗi hướng nhãn (`LBL`) ở frame 6–9.
+
+**Thử sửa nhãn theo yêu cầu nhánh B.** Trên bản sao tạm trong CVAT, P3 đặt yaw của ID 2 ở frame 6–9 bằng yaw của hai frame kề 5 và 10. Sau khi đọc lại nhãn qua API, chỉ 4 giá trị yaw thay đổi trong 200 cuboid. Chạy lại cùng bộ luật và ngưỡng cho 3 cờ thay vì 4. Cờ `yaw_flip` biến mất, còn nguyên `moving_only` và hai cờ `implied_speed`. Task gốc giữ nguyên cả 200 cuboid.
+
+**Tráo ID 4 và 6 trong nhãn 3D.** Trên `cam03`, hai xe bị che một phần nên nhóm đối chiếu thêm tọa độ và số điểm LiDAR trong hộp. Hai cụm điểm vẫn nằm gần vị trí cũ. Khoảng thời gian từ frame 11 sang 12 là 0.1 giây.
+
+| ID | x ở frame 11 (m) | x ở frame 12 (m) | Số điểm 11→12 | Dịch chuyển XY cùng ID | Dịch chuyển XY khi ghép chéo |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 4 | 23.03 | 31.48 | 348→375 | 8.446 m | 4→6 còn 0.099 m |
+| 6 | 31.54 | 23.09 | 354→365 | 8.444 m | 6→4 còn 0.061 m |
+
+Khi ghép chéo, chiều dài, rộng và cao đều khớp với xe ở frame 11. Hai ID bị tráo từ frame 12 (`LBL`). Cần kiểm tra lại liên kết của cả hai track từ frame 12 đến hết sequence.
+
+## 4. Trung vị xe đỗ và xe chạy theo từng camera
+
+Bảng nhánh B gộp tất cả quan sát ghép được trong 20 frame của từng camera. Cột cuối lấy trung vị xe chạy trừ trung vị xe đỗ trước khi làm tròn. Cách gộp này khác phép tính theo từng frame của `moving_only`.
+
+| Sequence | Camera | Số mẫu đỗ / chạy | Xe đỗ (px) | Xe chạy (px) | Chạy − đỗ (px) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 01 | cam01 | 120 / 69 | 2.41 | 2.01 | −0.40 |
+| 01 | **cam03** | 80 / 69 | **15.84** | **13.28** | −2.57 |
+| 01 | cam05 | 100 / 60 | 2.44 | 2.15 | −0.29 |
+| 02 | cam01 | 100 / 70 | 1.70 | 2.31 | +0.61 |
+| 02 | cam03 | 60 / 71 | 1.60 | 3.06 | +1.46 |
+| 02 | cam05 | 80 / 60 | 2.07 | 2.50 | +0.43 |
+| 03 | cam01 | 120 / 69 | 2.19 | 1.71 | −0.48 |
+| 03 | cam03 | 80 / 69 | 2.05 | 2.23 | +0.17 |
+| 03 | **cam05** | 100 / 61 | **2.08** | **9.59** | **+7.51** |
+| 04 | cam01 | 120 / 76 | 2.58 | 2.09 | −0.50 |
+| 04 | cam03 | 60 / 76 | 1.79 | 2.92 | +1.12 |
+| 04 | cam05 | 80 / 63 | 3.08 | 2.31 | −0.78 |
+
+## 5. Sequence không có cờ và quỹ mở ảnh
+
+**Sequence 02 có 0 cờ.** Giữ nguyên [ngưỡng của nhóm](thresholds.yaml). Góc quy đổi lớn nhất là 0.237° so với ngưỡng 0.50°, chênh lệch xe chạy và xe đỗ lớn nhất theo frame là 4.48 px so với 6 px. Vận tốc bước lớn nhất là 13.63 m/s, mỗi hộp có ít nhất 336 điểm. Nhật ký hiện chưa có lượt kiểm ngẫu nhiên của P2, nên kết quả này chỉ xác nhận bộ luật không phát cờ.
+
+**Quỹ đã ghi nhận là 12/30 dòng**, gồm 3 dòng cho sequence 01, 0 cho 02, 7 cho 03 và 2 cho 04. Nhiều nhất là 3 dòng cho ID 2 của sequence 03. Hai dòng P1 ở frame 10 cùng `cam03` của sequence 01 ghi hai xe trên cùng ảnh. Để tránh vượt quỹ, nhóm tính cả hai dòng như `labkit` và còn 18 lượt theo cách tính này.
