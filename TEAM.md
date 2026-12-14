@@ -2,10 +2,10 @@
 
 ## Thông tin nhóm
 
-- Tên nhóm (mã nhóm):
-- Lớp / Level:
-- Nhánh thực hiện: A / B / C
-- Repo nhóm: `K5-<Level>-DAY27-<TenNhom>-FusionAudit`
+- Tên nhóm (mã nhóm): N73
+- Lớp / Level: L23
+- Nhánh thực hiện: B
+- Repo nhóm: `K5-L23-DAY27-N73-FusionAudit`
 
 ## Thành viên
 
@@ -13,20 +13,22 @@
 
 | STT | Họ tên | MSSV | Email | Bí danh | Vai trò |
 | --: | ------ | ---- | ----- | ------- | ------- |
-|   1 | Nguyễn Quang Tùng  | 2A202603080  | nguyenquangtung753@gmail.com   | P1      | Trưởng guideline (chốt ngưỡng `thresholds.yaml`, ghi lý do từ phân bố) |
-|   2 | Trần Như Thái   | 2A202603184  | sonhuongthai@gmail.com  | P2      | Người chạy lệnh (`labkit`, `fusion_checks_l2.py`, giữ tên tệp) |
-|   3 | Đỗ Quốc Học    | 2A202603175  | hocdo2003@gmail.com   | P3      | Trưởng nhật ký (`audit_log.csv`, giữ quỹ 30 lượt; kiêm Điều phối nếu nhóm 4) |
-|   4 | ...    | ...  | ...   | P4      | Trưởng QC (`qc6.csv`, kiểm mỗi nhận định có một con số) |
+|   1 | Nguyễn Quang Tùng | 2A202603080 | nguyenquangtung753@gmail.com | P1 | Nhóm trưởng / Điều phối + Người chạy lệnh (`labkit`, `fusion_checks_l2.py`, giữ giờ, `present.pdf`, `group_report.md`) |
+|   2 | Trần Như Thái | 2A202603184 | sonhuongthai@gmail.com | P2 | Trưởng guideline & Trưởng QC (`thresholds.yaml` kèm `# lý do:`, `qc6.csv`, `decision.md`) |
+|   3 | Đỗ Quốc Học | 2A202603175 | hocdo2003@gmail.com | P3 | Trưởng nhật ký (`audit_log.csv` giữ quỹ 30 lượt, `check_report.md`) |
 
-*(Nếu nhóm 5 người, thêm dòng `5` với bí danh `P5`, vai trò `Điều phối (giữ giờ, 5 slide)`.)*
+Phân công phụ trách sequence trên CVAT:
+- `P1` (Nguyễn Quang Tùng): `sequence_01`, `sequence_04`
+- `P2` (Trần Như Thái): `sequence_02`
+- `P3` (Đỗ Quốc Học): `sequence_03`
 
 Chia sequence 01–04 cho các máy: một sequence chỉ nằm trên một máy CVAT; ai mở ảnh của sequence nào thì sang máy đó. Trưởng nhật ký là người duy nhất ghi `audit_log.csv` để quỹ 30 lượt không bị đếm trùng.
 
 ## Ghi nhận T1 · Ba nhân chứng (frame 0, sequence 01)
 
-- Xe đỗ track: ...
-- Xe chạy track: ...
-- Nhân chứng đang bất đồng (nếu có): ...
+- Xe đỗ track: 1 (Car, L=4.23, W=1.90, H=1.56)
+- Xe chạy track: 8 (Car, L=4.24, W=1.82, H=1.49)
+- Nhân chứng đang bất đồng (nếu có): Có bất đồng ở frame 0 giữa cuboid chiếu và ảnh — ID0 lệch xuống dưới, ID3 lệch lên trên, ID8 và ID9 lệch sang phải (lệch khác hướng theo từng track).
 
 ## Cá nhân
 

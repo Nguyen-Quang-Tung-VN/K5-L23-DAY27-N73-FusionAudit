@@ -185,22 +185,55 @@ def implied_speed(ctx):
     return out
 
 
+def _frame_cloud(ctx, frame, clouds):
+    if frame not in clouds:
+        clouds[frame] = read_pcd_xyz(ctx["dir"] / f"lidar/{frame:06d}.pcd")
+    return clouds[frame]
+
+
+def _box_points_above_floor(cloud, row):
+    above_floor = cloud[cloud[:, 2] > row["z"] - row["h"] / 2 + 0.2]  # ignore road points
+    return points_in_box(above_floor, row)
+
+
 @rule("no_support")
 def no_support(ctx):
     """Cuboid with almost no LiDAR points inside for several consecutive frames."""
     th, out = ctx["th"], []
-    clouds = {}
+    clouds = ctx.setdefault("_clouds", {})
     for tid, rows in ctx["tracks"].items():
-        bad = []
-        for row in rows:
-            if row["frame"] not in clouds:
-                clouds[row["frame"]] = read_pcd_xyz(ctx["dir"] / f"lidar/{row['frame']:06d}.pcd")
-            cloud = clouds[row["frame"]]
-            above_floor = cloud[cloud[:, 2] > row["z"] - row["h"] / 2 + 0.2]  # ignore road points
-            if points_in_box(above_floor, row) < th["min_points"]:
-                bad.append(row["frame"])
+        bad = [r["frame"] for r in rows if _box_points_above_floor(_frame_cloud(ctx, r["frame"], clouds), r) < th["min_points"]]
         for start, end in runs(bad, th["no_support_frames"]):
             out.append(flag(ctx, "support", "no_support", f"< {th['min_points']} pts", "", tid, start, end))
+    return out
+
+
+@rule("floating")
+def floating(ctx):
+    """Branch B: cuboid bottom floating or sunk > 0.3 m relative to ground plane z = -1.8."""
+    out = []
+    for tid, rows in ctx["tracks"].items():
+        bad = [r["frame"] for r in rows if abs((r["z"] - r["h"] / 2) - (-1.8)) > 0.3]
+        for start, end in runs(bad):
+            worst = max((abs((r["z"] - r["h"] / 2) - (-1.8)) for r in rows if start <= r["frame"] <= end))
+            out.append(flag(ctx, "label", "floating", f"z_err={worst:.2f} m", "", tid, start, end))
+    return out
+
+
+@rule("point_drop")
+def point_drop(ctx):
+    """Branch B: LiDAR point count inside cuboid drops below 50% of the track's own median."""
+    th, out = ctx["th"], []
+    clouds = ctx.setdefault("_clouds", {})
+    for tid, rows in ctx["tracks"].items():
+        counts = [(r["frame"], _box_points_above_floor(_frame_cloud(ctx, r["frame"], clouds), r)) for r in rows]
+        med = float(np.median([c for _, c in counts])) if counts else 0.0
+        if med < th["min_points"]:
+            continue
+        bad = [f for f, c in counts if c < 0.5 * med]
+        for start, end in runs(bad):
+            min_c = min(c for f, c in counts if start <= f <= end)
+            out.append(flag(ctx, "support", "point_drop", f"{min_c}/{med:.0f} pts", "", tid, start, end))
     return out
 
 
