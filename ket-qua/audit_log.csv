@@ -4,3 +4,10 @@ sequence_01,10,1,cam03,P1,kiem tra co calib_step cam03 tren xe do,ID1 xe dung ye
 sequence_01,15,3,cam01,P1,kiem tra co size_drift track 3,Cuboid bi rong ve phia dau va duoi -> co dung
 sequence_04,5,5,cam01,P1,kiem tra co size_plausible track 5,Cuboid bi rong dau va duoi (L=9.5 W=1.77 H=1.5) L qua dai -> co dung
 sequence_04,4,11,cam01,P1,kiem tra co no_support track 11 (box ma),Ben trong hop trong tron (box ma / ghost) -> co dung
+sequence_03,0,3,cam05,P3,Đối chiếu xe đỗ và xe chạy đầu đoạn moving_only,"Xe đỗ ID 3 (0.42 m/s) lệch 1.56 px, xe chạy ID 7 (11.52 m/s) lệch 18.36 px trong cùng ảnh."
+sequence_03,9,8,cam05,P3,Kiểm tra lại moving_only ở cuối đoạn bị gắn cờ,"ID 8 lệch tâm 38.35 px, xe đỗ ID 3 chỉ 0.19 px. Mép trái xe 8 trên ảnh ở x≈15.5 px, mép chiếu ở x≈77.9 px."
+sequence_03,5,2,cam03,P3,Lấy hướng xe trước đoạn yaw_flip,"Yaw −180°, có 385 điểm LiDAR trong hộp sau khi lọc mặt đường."
+sequence_03,6,2,cam03,P3,Kiểm tra bước nhảy yaw ở đầu đoạn 6–9,Yaw đổi sang 0° dù tâm chỉ dịch 0.11 m từ frame 5. Hộp vẫn chứa 383 điểm.
+sequence_03,10,2,cam03,P3,Kiểm tra hướng xe ngay sau đoạn yaw_flip,"Yaw trở về −180° sau 4 frame ở 0°. Hộp có 359 điểm, xác nhận nhãn hướng lật ở frame 6–9."
+sequence_03,11,4,cam03,P3,Định vị cặp ID 4 và 6 trước bước nhảy implied_speed,"ID 4 ở x=23.03 m với 348 điểm, ID 6 ở x=31.54 m với 354 điểm. Hai cụm LiDAR tách biệt."
+sequence_03,12,6,cam03,P3,Đối chiếu hai cụm LiDAR với frame 11 để kiểm tra tráo ID,"ID 6 về x=23.09 m, ID 4 sang x=31.48 m. Ghép 6→4 và 4→6 chỉ lệch 0.061 m và 0.099 m, kích thước khớp cả hai."
