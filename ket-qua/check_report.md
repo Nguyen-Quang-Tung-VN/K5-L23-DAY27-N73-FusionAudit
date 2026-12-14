@@ -90,3 +90,45 @@ Cả hai mẫu đều phù hợp với kết quả không có cờ. Riêng cam05
 **Ví dụ cờ sai khi thử ngưỡng.** Trên bản cấu hình tạm trong bộ nhớ, hạ ngưỡng tốc độ từ 30 xuống 8 m/s làm sequence 02 phát 72 cờ tốc độ. Với mẫu ID 10, từ frame 7 đến 8 tốc độ là 8.62 m/s, gần trung vị 8.64 m/s của xe này. Xe giữ nguyên chiều dài 4.48 m và hộp vẫn khớp. Nhóm bác cờ thử này và giữ 30 m/s. Phép thử dùng lại ảnh đã mở. Bảng precision chỉ tính cấu hình chính thức.
 
 **Tại mốc khóa ngưỡng**, nhật ký có 14/30 dòng gồm 3 ở sequence 01, 2 ở 02, 7 ở 03 và 2 ở 04. Nhiều nhất là 3 dòng cho ID 2 của sequence 03. Hai dòng P1 cùng frame 10 trên cam03 của sequence 01 ghi hai xe trên cùng ảnh. Nhóm tính cả hai dòng như `labkit` và còn 16 lượt theo cách đếm này.
+
+## 6. Kiểm tra độc lập trên sequence 05
+
+Nhóm đã đẩy tag [lock-d27](https://github.com/Nguyen-Quang-Tung-VN/K5-L23-DAY27-N73-FusionAudit/tree/lock-d27) tại commit `6b85f4e` trước khi giải nén gói 05. Bộ kiểm tra chạy **một lần** với ngưỡng đã khóa. Sau khi đối chiếu, nhóm chỉ điền hai cột `checked` và `correct` trong [kết quả holdout](flags_holdout.csv).
+
+| Luật | Đối tượng | Frame | Giá trị xuất ra | Đúng/đã kiểm |
+| --- | --- | --- | --- | --- |
+| `calib_step` | cam01 | 12–19 | 0.75° | 1/1 |
+| `implied_speed` | ID 3 và 8 | 14–15 | 95 và 91 m/s | 2/2 |
+
+**Hiệu chuẩn cam01.** Cả hai nhóm xe đều lệch nhiều hơn từ frame 12. Ma trận quay thay đổi khoảng 0.70° giữa frame 11 và 12. Giá trị 0.75° là góc quy đổi từ trung vị sai số chiếu. Ở tám frame cuối, góc quy đổi nằm trong khoảng 0.708–0.834°, đều vượt 0.50°.
+
+| Camera | Frame | Trung vị xe đỗ (px) | Trung vị xe chạy (px) |
+| --- | --- | ---: | ---: |
+| cam01 | 0–11 | 2.31 | 2.08 |
+| cam01 | 12–19 | 13.40 | 12.41 |
+| cam03 | 0–19 | 2.29 | 2.62 |
+| cam05 | 0–19 | 2.18 | 2.09 |
+
+Từ frame 11 đến 12, vị trí biên trái xe đỗ ID 2 trên ảnh gần như giữ nguyên ở x = 289.5 px. Biên trái hình chiếu chuyển từ 292.3 xuống 265.7 px. Cùng lúc, sai số tâm của ID 7 đang chạy tăng từ 2.82 lên 10.87 px. Đến frame 19, xe đỗ ID 2 vẫn lệch 18.30 px và xe chạy ID 7 lệch 9.37 px.
+
+**Hai cờ tốc độ cùng chỉ một lần tráo ID.** So vị trí XY giữa frame 14 và 15 theo hai cách ghép. Khoảng thời gian là 0.1 giây.
+
+| Xe ở frame 14 | Khoảng cách khi giữ ID | Tốc độ | Ghép theo vị trí và kích thước tại frame 15 |
+| --- | ---: | ---: | --- |
+| ID 3, xe đỗ | 9.459 m | 94.59 m/s | ID 8 cách 0.038 m |
+| ID 8, xe chạy | 9.089 m | 90.89 m/s | ID 3 cách 0.654 m |
+
+Cách ghép chéo giữ nguyên ba kích thước của từng xe. Với xe chạy, 0.654 m nằm sát hai bước kề 0.641 m và 0.639 m. Trên cam05, biên trái của xe đỗ vẫn ở x ≈ 670.5 px, nhưng ID đổi từ 3 thành 8. Cam03 xác nhận hộp ID 3 ở vị trí xe chạy có 382 điểm. Tổng cộng 3/3 cờ holdout có bằng chứng phù hợp, tương ứng với 2 sự cố. Đây là đánh giá của nhóm, chưa có nhãn chuẩn để tính recall.
+
+**Phạm vi kiểm tra.** Sáu lượt ở dòng 16–21 của [nhật ký](audit_log.csv) dùng API CVAT local, task 40, job 41. Khi đọc lại, 200 cuboid, 60 bộ ma trận và 6 đám mây điểm khớp dữ liệu nguồn. Các phép đo ảnh thực hiện bằng mã cục bộ. Phần kiểm mới của sequence 02 và 05 chưa có xác nhận bằng mắt riêng.
+
+## 7. Tổng kết quỹ và giới hạn
+
+| Sequence | 01 | 02 | 03 | 04 | 05 | Cộng |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Dòng nhật ký | 3 | 2 | 7 | 2 | 6 | **20/30** |
+| Cờ đúng/đã kiểm | 2/2 | 0/0 | 4/4 | 2/2 | 3/3 | **11/11** |
+
+Quỹ còn 10 lượt theo số dòng. Có 19 bộ sequence, frame, camera khác nhau. Không sequence nào vượt 7 lượt và không track nào vượt 3 lượt trong một sequence.
+
+**Lưu ý khi bàn giao sequence 03.** Ở cam05, frame 15, thuật toán chọn cùng một detection 2D cho ID 6 và ID 8. Sai số tương ứng là 3.01 và 118.51 px. Một phần hộp ID 8 đã ra ngoài ảnh. Cần kiểm tra ghép một-một và timestamp cho frame 10–19 trước khi kết luận về đồng bộ ở đoạn này. Xem [quyết định theo từng đoạn](decision.md).

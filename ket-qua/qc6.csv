@@ -1,0 +1,16 @@
+seq,cam,calib_step_frame,sync_signature,flags_confirmed,flags_false,main_root_cause,verdict,condition
+sequence_01,cam01,,khong,1,0,LBL,Rework,"Chỉ ID 3 từ frame 10–19. Đo lại theo LiDAR, giữ chênh lệch kích thước so với mốc 3 frame đầu trong 10%."
+sequence_01,cam03,8,khong,1,0,SNS,Rework,Hiệu chuẩn lại cam03 ở frame 8–19. Độ lệch quy đổi từng frame phải về mức ≤ 0.5° cho cả đoạn.
+sequence_01,cam05,,khong,0,0,,Release,Góc lớn nhất 0.214°. Chỉ dùng nhãn ID 3 sau khi sửa đoạn 10–19.
+sequence_02,cam01,,khong,0,0,,Release,"Góc lớn nhất 0.181°. Mẫu frame 8, ID 10 lệch 1.50 px."
+sequence_02,cam03,,khong,0,0,,Release,"Góc lớn nhất 0.206°. Mẫu frame 15, ID 2 lệch 2.27 px."
+sequence_02,cam05,,khong,0,0,,Release,"Góc lớn nhất 0.237°, chênh lệch lớn nhất 4.32 px. Không phát cờ."
+sequence_03,cam01,,khong,0,0,,Release,"Góc lớn nhất 0.152°. Loại trừ các đoạn nhãn ID 2, 4, 6 đang sửa."
+sequence_03,cam03,,khong,3,0,LBL,Rework,"Chỉ sửa yaw ID 2 frame 6–9 và nối đúng ID 4, 6 từ frame 12. Kiểm lại bước hướng ≤ 90° và tốc độ ≤ 30 m/s."
+sequence_03,cam05,,co,1,0,SNS,Rework,Đồng bộ lại frame 0–9. Giữ frame 10–19 để kiểm timestamp và ghép một-một. Chỉ giao khi ghép đúng và không còn chuỗi 3 frame chênh trên 6 px.
+sequence_04,cam01,,khong,2,0,LBL,Rework,Đo lại ID 5 ở frame 0–19 để chiều dài khớp LiDAR trong 3–6 m. Xóa hộp ma ID 90 ở frame 4–11 sau khi đối chiếu.
+sequence_04,cam03,,khong,0,0,,Release,Góc lớn nhất 0.182°. Loại trừ nhãn ID 5 và 90 trong các đoạn đang sửa.
+sequence_04,cam05,,khong,0,0,,Release,Góc lớn nhất 0.254°. Loại trừ nhãn ID 5 và 90 trong các đoạn đang sửa.
+sequence_05,cam01,12,khong,1,0,SNS,Rework,Hiệu chuẩn lại cam01 từ frame 12–19. Xác nhận độ lệch quy đổi ≤ 0.5° ở cả 8 frame trên dữ liệu đã sửa.
+sequence_05,cam03,,khong,1,0,LBL,Rework,Sửa liên kết của xe chạy ID 8 ở frame 14 với ID 3 ở frame 15. Giữ đúng danh tính đến frame 19 và kiểm vận tốc ≤ 30 m/s.
+sequence_05,cam05,,khong,1,0,LBL,Rework,Sửa liên kết xe đỗ ID 3 ở frame 14 với ID 8 ở frame 15. Giữ đúng danh tính đến frame 19 và kiểm dịch chuyển phù hợp xe đỗ.
